@@ -36,16 +36,16 @@ export function useAverageCalculator() {
         
         if (isNaN(note)) {
             subject.note = null;
-            errorMessage.value = 'Saisis un nombre valide';
+            errorMessage.value = 'Saisis une moyenne valide.';
             return;
         }
         
         if (note < 0) {
             subject.note = 0;
-            errorMessage.value = 'La note ne peut pas être inférieure à 0';
+            errorMessage.value = 'La moyenne par matière ne peut pas être inférieure à 0.';
         } else if (note > 20) {
             subject.note = 20;
-            errorMessage.value = 'La note ne peut pas dépasser 20';
+            errorMessage.value = 'La moyenne par matière ne peut pas dépasser 20.';
         } else {
             errorMessage.value = '';
         }
@@ -75,7 +75,7 @@ export function useAverageCalculator() {
         });
 
         if (!allRequiredFilled) {
-            errorMessage.value = 'Remplis toutes les notes obligatoires';
+            errorMessage.value = 'Renseigne la moyenne de chaque matière obligatoire.';
             average.value = null;
             isCalculating.value = false;
             return;

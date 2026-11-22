@@ -203,7 +203,6 @@ export const SUBJECTS_BY_CLASS: SubjectsByClass = {
         { name: 'Anglais', coef: 4 },
         { name: 'Histoire-Géographie', coef: 3 },
         { name: 'SVT', coef: 2 },
-        { name: 'LV2', coef: 3 },
         { name: 'EPS', coef: 1 },
         { name: 'Arts Plastique/Éd.Musicale', coef: 1 },
         { name: 'TICE (Facultatif)', coef: 1 },

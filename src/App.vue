@@ -1,54 +1,59 @@
-<!-- src/App.vue -->
 <template>
-  <div id="app" class="min-h-screen bg-gradient-to-b from-orange-50 via-white to-green-50">
-    <!-- Bannière tricolore -->
-    <div class="h-1 w-full flex fixed top-0 z-50">
-      <div class="w-1/3 bg-[#FF8200]"></div>
-      <div class="w-1/3 bg-white"></div>
-      <div class="w-1/3 bg-[#009A44]"></div>
-    </div>
-
+  <div id="app" class="site-shell min-h-screen">
     <AppHeader />
-    
-    <main class="max-w-2xl mx-auto px-4 py-6">
-      <div class="text-center mb-8">
-        <h2 class="text-2xl font-light text-gray-700">
-          <span class="font-bold text-[#FF8200]">Simule</span> ta moyenne
-        </h2>
-        <p class="text-sm text-gray-400 mt-1">Choisis ta classe et saisis tes notes</p>
-      </div>
-
-      <ClassSelector
-        v-model="selectedClassId"
-        :classes="classes"
-        @change="onClassChange"
-      />
-
-      <div v-if="selectedClassId && subjects.length > 0" class="animate-fade-in-up">
-        <NotesForm
-          :subjects="subjects"
-          :error-message="errorMessage"
-          :average="averageValue"
-          :is-calculating="isCalculating"
-          :is-exporting="isExporting"
-          @validate="validateNote"
-          @format="formatNote"
-          @calculate="calculateAverage"
-          @export="handleExportPDF"
-        />
-
-        <ResultsDisplay :average="averageValue" />
-      </div>
-
-      <div v-else class="mt-8 text-center">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100/80 p-8">
-          <div class="text-5xl mb-4 opacity-30">📖</div>
-          <p class="text-gray-500 font-medium">Sélectionne ta classe</p>
-          <p class="text-sm text-gray-400 mt-1">Les matières apparaîtront ici</p>
+    <main class="site-main">
+      <section class="hero-panel" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> L’outil de suivi scolaire ivoirien</p>
+          <h2 id="hero-title">Tes moyennes.<br /><span>Ta progression.</span></h2>
+          <p class="hero-description">Saisis les moyennes de chaque matière, puis calcule ta moyenne trimestrielle.</p>
+          <a href="#calculateur" class="hero-link">Commencer le calcul <FontAwesomeIcon :icon="['fas', 'arrow-down']" aria-hidden="true" /></a>
         </div>
-      </div>
-    </main>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-art-ring"></div>
+          <div class="hero-score"><span>OBJECTIF</span><strong>20<span>/20</span></strong><i>Le prochain chapitre<br />commence ici.</i></div>
+          <span class="hero-art-index">CMCI · 2026</span>
+        </div>
+        <div class="hero-bottom"><span>01 — CALCULER</span><span>Une méthode simple, des résultats lisibles</span><span>ABIDJAN, CI</span></div>
+      </section>
 
+      <section id="calculateur" class="calculator-section">
+        <div class="section-heading">
+          <div><p class="eyebrow section-kicker">02 — TON ESPACE</p><h3>Calcul de ta moyenne trimestrielle</h3></div>
+          <p>Renseigne ta classe et la moyenne de chaque matière<br />pour obtenir ton bilan trimestriel.</p>
+        </div>
+
+        <div class="calculator-layout">
+          <aside class="calculator-sidebar">
+            <ClassSelector v-model="selectedClassId" :classes="classes" @change="onClassChange" />
+            <div class="sidebar-note"><span>À SAVOIR</span><p>Les matières et leurs coefficients s’adaptent automatiquement à ta classe.</p></div>
+          </aside>
+
+          <div class="calculator-content">
+            <div v-if="selectedClassId && subjects.length > 0" class="animate-fade-in-up">
+              <NotesForm
+                :subjects="subjects"
+                :error-message="errorMessage"
+                :average="averageValue"
+                :is-calculating="isCalculating"
+                :is-exporting="isExporting"
+                @validate="validateNote"
+                @format="formatNote"
+                @calculate="calculateAverage"
+                @export="handleExportPDF"
+                @reset="reset"
+              />
+              <ResultsDisplay :average="averageValue" />
+            </div>
+            <div v-else class="empty-state">
+              <span class="empty-number">00</span>
+              <div><p class="empty-title">Ton espace de saisie</p><p class="empty-copy">Choisis ta classe pour afficher les matières et renseigner leurs moyennes.</p></div>
+              <FontAwesomeIcon class="empty-arrow" :icon="['fas', 'arrow-up-right-from-square']" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
     <AppFooter />
   </div>
 </template>
@@ -123,12 +128,12 @@ export default defineComponent({
       }
     };
 
-    // Watch pour déboguer
-    watch(subjects, (newVal) => {
+    // Watch pour déboguer - avec types explicites
+    watch(subjects, (newVal: Subject[]) => {
       console.log('subjects mis à jour:', newVal.length, 'matières');
     }, { deep: true });
 
-    watch(selectedClassId, (newVal) => {
+    watch(selectedClassId, (newVal: string) => {
       console.log('selectedClassId mis à jour:', newVal);
     });
 
@@ -146,7 +151,8 @@ export default defineComponent({
       formatNote,
       calculateAverage,
       handleExportPDF,
-      getFullClassLabel
+      getFullClassLabel,
+      reset
     };
   }
 });
@@ -154,10 +160,16 @@ export default defineComponent({
 
 <style scoped>
 .animate-fade-in-up {
-  animation: fadeInUp 0.4s ease-out forwards;
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { 
+    opacity: 0; 
+    transform: translateY(16px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
 }
 </style>

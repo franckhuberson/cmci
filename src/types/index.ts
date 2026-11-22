@@ -4,7 +4,7 @@
 export interface Subject {
     name: string;
     coef: number;
-    note?: number | null;
+    note?: number | string | null;
 }
 
 // Type pour une classe

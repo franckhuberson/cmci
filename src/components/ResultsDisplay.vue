@@ -1,35 +1,28 @@
-<!-- src/components/ResultsDisplay.vue -->
 <template>
   <div v-if="average !== null" class="mt-5 animate-fade-in-up">
-    <div class="rounded-2xl p-6 text-center text-white relative overflow-hidden" :class="average >= 10 ? 'bg-gradient-to-br from-[#009A44] to-[#007a35]' : 'bg-gradient-to-br from-[#FF8200] to-[#e67500]'">
-      <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/5 blur-2xl"></div>
-      <div class="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-white/5 blur-2xl"></div>
-      
-      <div class="relative z-10">
-        <p class="text-sm font-light opacity-80">Moyenne générale</p>
-        <p class="text-5xl font-bold my-1 tracking-tight">
-          {{ average.toFixed(2) }}
-          <span class="text-2xl font-light opacity-70">/ 20</span>
-        </p>
-        <div class="max-w-[200px] mx-auto mt-3 bg-white/20 rounded-full h-1.5 overflow-hidden">
-          <div class="h-full bg-white rounded-full transition-all duration-700" :style="{ width: (average / 20 * 100) + '%' }"></div>
-        </div>
-        <div class="mt-3">
-          <p class="text-lg font-semibold" v-if="average >= 10">🎉 Félicitations !</p>
-          <p class="text-lg font-semibold" v-else>💪 Courage !</p>
-          <p class="text-xs opacity-75 mt-1">
-            {{ average >= 10 ? 'Tu es admis(e), continue comme ça !' : 'Tu y es presque, ne lâche rien !' }}
-          </p>
+    <section class="score-result" :class="average >= 10 ? 'score-passed' : 'score-progress'" aria-live="polite">
+      <div class="score-result-topline">
+        <span class="score-result-icon"><FontAwesomeIcon :icon="average >= 10 ? ['fas', 'trophy'] : ['fas', 'chart-line']" aria-hidden="true" /></span>
+        <span class="score-result-kicker">BILAN TRIMESTRIEL</span>
+        <span class="score-result-status">{{ average >= 10 ? 'ADMIS(E)' : 'À POURSUIVRE' }}</span>
+      </div>
+      <div class="score-result-main">
+        <p class="score-result-label">Moyenne trimestrielle</p>
+        <p class="score-result-value">{{ average.toFixed(2) }}<span>/20</span></p>
+        <div class="score-result-track" role="progressbar" :aria-valuenow="average" aria-valuemin="0" aria-valuemax="20" :aria-label="`Moyenne : ${average.toFixed(2)} sur 20`">
+          <div class="score-result-fill" :style="{ width: (average / 20 * 100) + '%' }"></div>
         </div>
       </div>
-    </div>
+      <div class="score-result-bottom">
+        <FontAwesomeIcon :icon="average >= 10 ? ['fas', 'circle-check'] : ['fas', 'bullseye']" aria-hidden="true" />
+        <span>{{ average >= 10 ? 'Félicitations, continue comme ça !' : 'Objectif du trimestre : 10/20' }}</span>
+      </div>
+    </section>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
-
-import type { PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 export default defineComponent({
   name: 'ResultsDisplay',
@@ -43,11 +36,23 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.animate-fade-in-up {
-  animation: fadeInUp 0.4s ease-out forwards;
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.score-result { position: relative; overflow: hidden; padding: 24px 28px; color: #f6f6f2; background: #20211f; }
+.score-result::after { content: ''; position: absolute; width: 230px; height: 230px; right: -80px; bottom: -145px; border: 1px solid rgba(217,255,72,.45); border-radius: 50%; box-shadow: 0 0 0 22px rgba(217,255,72,.04), 0 0 0 45px rgba(217,255,72,.03); pointer-events: none; }
+.score-result-topline { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+.score-result-icon { display: grid; width: 30px; height: 30px; place-items: center; color: #171816; background: #d9ff48; }
+.score-result-kicker,.score-result-status { font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.score-result-kicker { color: #c5c7c0; }
+.score-result-status { margin-left: auto; color: #d9ff48; }
+.score-result-main { position: relative; z-index: 1; padding: 22px 0 16px; }
+.score-result-label { margin: 0 0 2px; color: #a9aaa4; font-size: 11px; }
+.score-result-value { margin: 0; color: #d9ff48; font-size: clamp(46px, 8vw, 68px); font-weight: 600; letter-spacing: -.075em; line-height: 1; }
+.score-result-value span { margin-left: 5px; color: #a9aaa4; font-size: 20px; font-weight: 450; letter-spacing: -.04em; }
+.score-result-track { width: min(100%, 320px); height: 4px; margin-top: 19px; background: rgba(255,255,255,.16); }
+.score-result-fill { height: 100%; background: #d9ff48; transition: width .7s ease; }
+.score-result-bottom { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; color: #f6f6f2; font-size: 11px; }
+.score-result-bottom svg { color: #d9ff48; }
+.score-progress .score-result-icon { background: #f6f6f2; }
+.score-progress .score-result-status { color: #c5c7c0; }
+@media (max-width: 480px) { .score-result { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .score-result-fill { transition: none; } }
 </style>
